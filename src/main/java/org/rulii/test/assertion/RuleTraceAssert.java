@@ -195,6 +195,48 @@ public final class RuleTraceAssert {
     }
 
     /**
+     * Assertions on the one violation with the error code. Fails when there is none, or more than one.
+     *
+     * @param errorCode the error code.
+     * @return assertions on the violation.
+     */
+    public RuleViolationAssert violation(String errorCode) {
+        List<RuleViolation> found = violationsWith(errorCode);
+        if (found.size() > 1) {
+            fail("There are " + found.size() + " violations [" + errorCode + "]: name one with violation(\""
+                    + errorCode + "\", n).");
+        }
+        return new RuleViolationAssert("violation [" + errorCode + "]", found.get(0), trace);
+    }
+
+    /**
+     * Assertions on one of several violations with the error code.
+     *
+     * @param errorCode the error code.
+     * @param index     which one, counting from 1 in the order they were reported.
+     * @return assertions on the violation.
+     */
+    public RuleViolationAssert violation(String errorCode, int index) {
+        List<RuleViolation> found = violationsWith(errorCode);
+        if (index < 1 || index > found.size()) {
+            fail("There " + (found.size() == 1 ? "is 1 violation" : "are " + found.size() + " violations") + " ["
+                    + errorCode + "]: there is no number " + index + ".");
+        }
+        return new RuleViolationAssert("violation [" + errorCode + "] (number " + index + ")", found.get(index - 1), trace);
+    }
+
+    private List<RuleViolation> violationsWith(String errorCode) {
+        RuleViolations violations = violations();
+        List<RuleViolation> found = violations.getViolations().stream()
+                .filter(violation -> errorCode.equals(violation.getErrorCode())).toList();
+        if (found.isEmpty()) {
+            fail("Expected a violation [" + errorCode + "], but " + (violations.isEmpty() ? "there were none"
+                    : "there were only " + codes(violations)) + ".");
+        }
+        return found;
+    }
+
+    /**
      * Asserts the number of violations reported.
      *
      * @param count the expected number.

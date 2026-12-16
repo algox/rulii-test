@@ -20,6 +20,7 @@ package org.rulii.test;
 import org.rulii.bind.BindingDeclaration;
 import org.rulii.bind.Bindings;
 import org.rulii.context.RuleContext;
+import org.rulii.context.RuleContextOptions;
 import org.rulii.lib.spring.util.Assert;
 import org.rulii.model.Runnable;
 import org.rulii.trace.ContextTracer;
@@ -37,6 +38,10 @@ import org.rulii.validation.RuleViolations;
  *
  * // Record the rules your own code runs
  * RuleTrace trace = Ruler.capture(() -> orderService.price(order));
+ *
+ * // Set up once (clock, locale, bundles, registry), run many times
+ * ConfiguredRuler ruler = Ruler.with(options).clock("2026-12-16T09:00", "Europe/London");
+ * RuleTrace trace = ruler.run(eligibility, age -> 17);
  *
  * // Record everything run with a context you manage
  * Ruler ruler = Ruler.attach(context);
@@ -60,6 +65,17 @@ public final class Ruler {
         super();
         this.ruleContext = ruleContext;
         this.listener = listener;
+    }
+
+    /**
+     * Sets up a ruler for many runs: each run gets a fresh context made from the options (a fixed clock, a locale,
+     * message bundles, a registry ...).
+     *
+     * @param options the options, as {@code RuleContextOptions.builder().standard()...build()}; must not be null.
+     * @return a configured ruler; never null.
+     */
+    public static ConfiguredRuler with(RuleContextOptions options) {
+        return new ConfiguredRuler(options);
     }
 
     /**
