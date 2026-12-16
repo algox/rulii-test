@@ -93,6 +93,77 @@ public final class RuleSetRunAssert {
     }
 
     /**
+     * Asserts the rule set has a pre-condition, it was checked and it held.
+     *
+     * @return this.
+     */
+    public RuleSetRunAssert passedPreCondition() {
+        if (!Boolean.TRUE.equals(run.getPreCondition())) {
+            Failures.fail("Expected " + what + " to pass its pre-condition, but it "
+                    + (run.getPreCondition() == null ? "has no pre-condition" : "failed it") + ".", "Run", trace);
+        }
+        return this;
+    }
+
+    /**
+     * Asserts the rule set's initializer ran and finished.
+     *
+     * @return this.
+     */
+    public RuleSetRunAssert ranInitializer() {
+        if (!run.isInitializerRun()) Failures.fail("Expected " + what + " to run its initializer, but " + why(run.getRuleSet().getInitializer() != null) + ".", "Run", trace);
+        return this;
+    }
+
+    /**
+     * Asserts the rule set's initializer did not run to its end: it has none, the pre-condition stopped the run, or
+     * the initializer threw.
+     *
+     * @return this.
+     */
+    public RuleSetRunAssert didNotRunInitializer() {
+        if (run.isInitializerRun()) Failures.fail("Expected " + what + " not to run its initializer, but it did.", "Run", trace);
+        return this;
+    }
+
+    /**
+     * Asserts the rule set's finalizer ran and finished.
+     *
+     * @return this.
+     */
+    public RuleSetRunAssert ranFinalizer() {
+        if (!run.isFinalizerRun()) Failures.fail("Expected " + what + " to run its finalizer, but " + why(run.getRuleSet().getFinalizer() != null) + ".", "Run", trace);
+        return this;
+    }
+
+    /**
+     * Asserts the rule set's finalizer did not run to its end: it has none, or the run ended before it or in it.
+     *
+     * @return this.
+     */
+    public RuleSetRunAssert didNotRunFinalizer() {
+        if (run.isFinalizerRun()) Failures.fail("Expected " + what + " not to run its finalizer, but it did.", "Run", trace);
+        return this;
+    }
+
+    /**
+     * Asserts the rule set's result extractor ran and finished.
+     *
+     * @return this.
+     */
+    public RuleSetRunAssert extractedResult() {
+        if (!run.isResultExtracted()) Failures.fail("Expected " + what + " to extract its result, but " + why(run.getRuleSet().getResultExtractor() != null) + ".", "Run", trace);
+        return this;
+    }
+
+    /**
+     * @return why a hook did not run: the rule set has none, or the run ended before it or in it.
+     */
+    static String why(boolean hasHook) {
+        return hasHook ? "it did not finish (the run ended before it or in it)" : "it has none";
+    }
+
+    /**
      * Asserts the rule set ended in an error that is, or was caused by, the given type.
      *
      * @param type the exception type, matched against the exception and its causes.

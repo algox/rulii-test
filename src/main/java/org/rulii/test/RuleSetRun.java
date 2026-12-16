@@ -36,6 +36,9 @@ public final class RuleSetRun extends TraceEntry {
     private Condition stopCondition;
     private RuleRun stoppedAfter;
     private RuleSetExecutionStatus status;
+    private boolean initializerRun;
+    private boolean finalizerRun;
+    private boolean resultExtracted;
 
     RuleSetRun(RuleSet<?> ruleSet, String threadName) {
         super(ruleSet.getName(), threadName);
@@ -85,6 +88,27 @@ public final class RuleSetRun extends TraceEntry {
     }
 
     /**
+     * @return whether the rule set's initializer ran and finished (false when it has none, or it threw).
+     */
+    public boolean isInitializerRun() {
+        return initializerRun;
+    }
+
+    /**
+     * @return whether the rule set's finalizer ran and finished (false when it has none, or it threw).
+     */
+    public boolean isFinalizerRun() {
+        return finalizerRun;
+    }
+
+    /**
+     * @return whether the rule set's result extractor ran and finished.
+     */
+    public boolean isResultExtracted() {
+        return resultExtracted;
+    }
+
+    /**
      * @return the runs of the rule set's own rules, in order (not those of rule sets run inside it).
      */
     public List<RuleRun> getRuleRuns() {
@@ -104,6 +128,18 @@ public final class RuleSetRun extends TraceEntry {
         this.status = status;
     }
 
+    void markInitializerRun() {
+        this.initializerRun = true;
+    }
+
+    void markFinalizerRun() {
+        this.finalizerRun = true;
+    }
+
+    void markResultExtracted() {
+        this.resultExtracted = true;
+    }
+
     @Override
     String kind() {
         return "ruleSet";
@@ -113,7 +149,9 @@ public final class RuleSetRun extends TraceEntry {
     String details() {
         StringBuilder result = new StringBuilder();
         if (Boolean.FALSE.equals(preCondition)) result.append("pre-condition false");
+        if (initializerRun) result.append(result.isEmpty() ? "" : ", ").append("initializer ran");
         if (stoppedAfter != null) result.append(result.isEmpty() ? "" : ", ").append("stopped after ").append(stoppedAfter.getName());
+        if (finalizerRun) result.append(result.isEmpty() ? "" : ", ").append("finalizer ran");
         if (getException() != null) result.append(result.isEmpty() ? "" : ", ").append("error: ").append(RuleTrace.describe(getException()));
         if (!isFinished()) result.append(result.isEmpty() ? "" : ", ").append("did not finish");
         return result.toString();

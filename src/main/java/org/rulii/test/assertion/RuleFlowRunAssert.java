@@ -83,6 +83,50 @@ public final class RuleFlowRunAssert {
     }
 
     /**
+     * Asserts the flow's finalizer ran and finished.
+     *
+     * @return this.
+     */
+    public RuleFlowRunAssert ranFinalizer() {
+        if (!run.isFinalizerRun()) Failures.fail("Expected " + what + " to run its finalizer, but " + RuleSetRunAssert.why(run.getRuleFlow().getFinalizer() != null) + ".", "Run", trace);
+        return this;
+    }
+
+    /**
+     * Asserts the flow's finalizer did not run to its end: it has none, or it threw.
+     *
+     * @return this.
+     */
+    public RuleFlowRunAssert didNotRunFinalizer() {
+        if (run.isFinalizerRun()) Failures.fail("Expected " + what + " not to run its finalizer, but it did.", "Run", trace);
+        return this;
+    }
+
+    /**
+     * Asserts the flow's result extractor ran and finished.
+     *
+     * @return this.
+     */
+    public RuleFlowRunAssert extractedResult() {
+        if (!run.isResultExtracted()) Failures.fail("Expected " + what + " to extract its result, but " + RuleSetRunAssert.why(run.getRuleFlow().getResultExtractor() != null) + ".", "Run", trace);
+        return this;
+    }
+
+    /**
+     * Asserts the number of commands the flow completed.
+     *
+     * @param count the expected number.
+     * @return this.
+     */
+    public RuleFlowRunAssert ranCommands(int count) {
+        if (run.getCommands().size() != count) {
+            Failures.fail("Expected " + what + " to complete " + count + (count == 1 ? " command" : " commands")
+                    + ", but it completed " + run.getCommands().size() + ".", "Run", trace);
+        }
+        return this;
+    }
+
+    /**
      * Asserts the flow ended in an error that is, or was caused by, the given type.
      *
      * @param type the exception type, matched against the exception and its causes.

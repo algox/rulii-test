@@ -20,6 +20,7 @@ package org.rulii.test;
 import org.rulii.bind.NamedScope;
 import org.rulii.model.action.Action;
 import org.rulii.model.condition.Condition;
+import org.rulii.model.function.Function;
 import org.rulii.rule.Rule;
 import org.rulii.rule.RuleResult;
 import org.rulii.ruleflow.RuleFlow;
@@ -187,6 +188,24 @@ final class TraceListener implements RuliiListener {
     }
 
     @Override
+    public synchronized void onRuleSetInitializer(RuleSet<?> ruleSet, Action initializer) {
+        if (ignored()) return;
+        if (current(ruleSet) instanceof RuleSetRun run) run.markInitializerRun();
+    }
+
+    @Override
+    public synchronized void onRuleSetFinalizer(RuleSet<?> ruleSet, Action finalizer) {
+        if (ignored()) return;
+        if (current(ruleSet) instanceof RuleSetRun run) run.markFinalizerRun();
+    }
+
+    @Override
+    public synchronized void onRuleSetResult(RuleSet<?> ruleSet, Function<?> resultExtractor, RuleSetExecutionStatus status) {
+        if (ignored()) return;
+        if (current(ruleSet) instanceof RuleSetRun run) run.markResultExtracted();
+    }
+
+    @Override
     public synchronized void onRuleSetStop(RuleSet<?> ruleSet, Condition stopCondition, RuleSetExecutionStatus status) {
         if (ignored()) return;
         if (current(ruleSet) instanceof RuleSetRun run) {
@@ -233,6 +252,18 @@ final class TraceListener implements RuliiListener {
         if (ignored()) return;
         RuleFlowRun run = openFlow(ruleFlow);
         if (run != null) run.addHandledException(e);
+    }
+
+    @Override
+    public synchronized void onRuleFlowFinalizer(RuleFlow<?> ruleFlow, Action finalizer) {
+        if (ignored()) return;
+        if (current(ruleFlow) instanceof RuleFlowRun run) run.markFinalizerRun();
+    }
+
+    @Override
+    public synchronized void onRuleFlowResult(RuleFlow<?> ruleFlow, Function<?> resultExtractor) {
+        if (ignored()) return;
+        if (current(ruleFlow) instanceof RuleFlowRun run) run.markResultExtracted();
     }
 
     @Override

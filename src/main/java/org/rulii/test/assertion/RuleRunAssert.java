@@ -134,6 +134,42 @@ public final class RuleRunAssert {
         return check(run -> !run.isOtherwiseRun(), "not to run its otherwise action");
     }
 
+    /**
+     * Asserts the rule has a pre-condition and it was checked, whatever its result.
+     *
+     * @return this.
+     */
+    public RuleRunAssert checkedPreCondition() {
+        return check(run -> run.getPreCondition() != null, "to check its pre-condition");
+    }
+
+    /**
+     * Asserts the rule's pre-condition was checked and held.
+     *
+     * @return this.
+     */
+    public RuleRunAssert passedPreCondition() {
+        return check(run -> Boolean.TRUE.equals(run.getPreCondition()), "to pass its pre-condition");
+    }
+
+    /**
+     * Asserts the rule's pre-condition was checked and did not hold, so the rule was skipped.
+     *
+     * @return this.
+     */
+    public RuleRunAssert failedPreCondition() {
+        return check(run -> Boolean.FALSE.equals(run.getPreCondition()), "to fail its pre-condition");
+    }
+
+    /**
+     * Asserts no pre-condition was checked: the rule has none, or the run ended before it.
+     *
+     * @return this.
+     */
+    public RuleRunAssert didNotCheckPreCondition() {
+        return check(run -> run.getPreCondition() == null, "not to check a pre-condition");
+    }
+
     private RuleRunAssert status(RuleExecutionStatus expected) {
         for (int i = 0; i < runs.size(); i++) {
             RuleRun run = runs.get(i);
@@ -180,6 +216,7 @@ public final class RuleRunAssert {
             case ERROR -> "ended in an ERROR";
         };
         StringBuilder details = new StringBuilder();
+        if (Boolean.TRUE.equals(run.getPreCondition())) details.append("pre-condition true");
         if (Boolean.FALSE.equals(run.getPreCondition())) details.append("pre-condition false");
         if (run.getCondition() != null) {
             details.append(details.isEmpty() ? "" : ", ").append("condition ").append(run.getCondition());

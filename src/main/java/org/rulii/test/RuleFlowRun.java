@@ -37,6 +37,8 @@ public final class RuleFlowRun extends TraceEntry {
     private final List<Exception> handledExceptions = new ArrayList<>();
     private boolean earlyExit;
     private Object earlyExitResult;
+    private boolean finalizerRun;
+    private boolean resultExtracted;
 
     RuleFlowRun(RuleFlow<?> ruleFlow, String threadName) {
         super(ruleFlow.getName(), threadName);
@@ -78,6 +80,28 @@ public final class RuleFlowRun extends TraceEntry {
         return earlyExitResult;
     }
 
+    /**
+     * @return whether the flow's finalizer ran and finished (false when it has none, or it threw).
+     */
+    public boolean isFinalizerRun() {
+        return finalizerRun;
+    }
+
+    /**
+     * @return whether the flow's result extractor ran and finished (false when it has none).
+     */
+    public boolean isResultExtracted() {
+        return resultExtracted;
+    }
+
+    void markFinalizerRun() {
+        this.finalizerRun = true;
+    }
+
+    void markResultExtracted() {
+        this.resultExtracted = true;
+    }
+
     void addCommand(RuleFlowCommand command) {
         commands.add(command);
     }
@@ -100,6 +124,7 @@ public final class RuleFlowRun extends TraceEntry {
     String details() {
         StringBuilder result = new StringBuilder();
         if (earlyExit) result.append("exited early");
+        if (finalizerRun) result.append(result.isEmpty() ? "" : ", ").append("finalizer ran");
         if (!handledExceptions.isEmpty()) result.append(result.isEmpty() ? "" : ", ").append("handled ").append(handledExceptions.size()).append(handledExceptions.size() == 1 ? " exception" : " exceptions");
         if (getException() != null) result.append(result.isEmpty() ? "" : ", ").append("error: ").append(RuleTrace.describe(getException()));
         if (!isFinished()) result.append(result.isEmpty() ? "" : ", ").append("did not finish");
