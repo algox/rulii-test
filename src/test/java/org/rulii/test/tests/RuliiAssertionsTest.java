@@ -25,7 +25,7 @@ import org.rulii.model.UnrulyException;
 import org.rulii.rule.Rule;
 import org.rulii.ruleflow.RuleFlow;
 import org.rulii.ruleset.RuleSet;
-import org.rulii.test.RuleTrace;
+import org.rulii.trace.record.RuleTrace;
 import org.rulii.test.Ruler;
 import org.rulii.validation.rules.min.MinValidationRule;
 import org.rulii.validation.rules.notnull.NotNullValidationRule;

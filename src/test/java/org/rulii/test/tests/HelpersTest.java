@@ -25,7 +25,7 @@ import org.rulii.context.RuleContextOptions;
 import org.rulii.rule.Rule;
 import org.rulii.ruleset.RuleSet;
 import org.rulii.test.ConfiguredRuler;
-import org.rulii.test.RuleTrace;
+import org.rulii.trace.record.RuleTrace;
 import org.rulii.test.Ruler;
 import org.rulii.validation.Severity;
 import org.rulii.validation.rules.Validators;
@@ -133,7 +133,7 @@ class HelpersTest {
 
         assertThat(first).rule("binds").passed();
         assertThat(second).rule("binds").passed().didNotRunOtherwise();
-        assertTrue(first.getRuleContext() != second.getRuleContext());
+        assertTrue(first.getBindings() != second.getBindings(), "a fresh context for each run");
     }
 
     @Test

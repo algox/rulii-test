@@ -17,14 +17,14 @@
  */
 package org.rulii.test.assertion;
 
+import org.rulii.bind.Bindings;
 import org.rulii.lib.spring.util.Assert;
-import org.rulii.test.RuleFlowRun;
-import org.rulii.test.RuleRun;
-import org.rulii.test.RuleSetRun;
-import org.rulii.test.RuleTrace;
-import org.rulii.test.TraceEntry;
+import org.rulii.trace.record.RuleFlowRun;
+import org.rulii.trace.record.RuleRun;
+import org.rulii.trace.record.RuleSetRun;
+import org.rulii.trace.record.RuleTrace;
+import org.rulii.trace.record.TraceEntry;
 import org.rulii.validation.RuleViolation;
-import org.rulii.validation.RuleViolations;
 
 import java.util.Arrays;
 import java.util.List;
@@ -185,7 +185,7 @@ public final class RuleTraceAssert {
      * @return this.
      */
     public RuleTraceAssert hasViolation(String errorCode) {
-        RuleViolations violations = violations();
+        List<RuleViolation> violations = violations();
         for (RuleViolation violation : violations) {
             if (errorCode.equals(violation.getErrorCode())) return this;
         }
@@ -226,8 +226,8 @@ public final class RuleTraceAssert {
     }
 
     private List<RuleViolation> violationsWith(String errorCode) {
-        RuleViolations violations = violations();
-        List<RuleViolation> found = violations.getViolations().stream()
+        List<RuleViolation> violations = violations();
+        List<RuleViolation> found = violations.stream()
                 .filter(violation -> errorCode.equals(violation.getErrorCode())).toList();
         if (found.isEmpty()) {
             fail("Expected a violation [" + errorCode + "], but " + (violations.isEmpty() ? "there were none"
@@ -243,7 +243,7 @@ public final class RuleTraceAssert {
      * @return this.
      */
     public RuleTraceAssert hasViolations(int count) {
-        RuleViolations violations = violations();
+        List<RuleViolation> violations = violations();
         if (violations.size() != count) {
             fail("Expected " + count + (count == 1 ? " violation" : " violations") + ", but there "
                     + (violations.size() == 1 ? "was 1" : "were " + violations.size())
@@ -268,14 +268,15 @@ public final class RuleTraceAssert {
      * @return assertions on its value.
      */
     public ValueAssert binding(String name) {
-        if (trace.getRuleContext() == null) {
+        Bindings bindings = trace.getBindings();
+        if (bindings == null) {
             fail("A captured trace has no context to read binding [" + name + "] from: use Ruler.run or "
                     + "Ruler.attach to read bindings.");
         }
-        if (!trace.getRuleContext().getBindings().contains(name)) {
+        if (!bindings.contains(name)) {
             fail("Expected a binding [" + name + "] after the run, but there is none.");
         }
-        Object value = trace.getRuleContext().getBindings().getValue(name);
+        Object value = bindings.getValue(name);
         return new ValueAssert("binding [" + name + "]", value, "Run", trace);
     }
 
@@ -324,15 +325,15 @@ public final class RuleTraceAssert {
         return runs.get(0);
     }
 
-    private RuleViolations violations() {
+    private List<RuleViolation> violations() {
         if (trace.getViolations() == null) {
             fail("The trace has no violations to check: a captured trace does not collect them; use Ruler.run.");
         }
         return trace.getViolations();
     }
 
-    private static String codes(RuleViolations violations) {
-        return violations.getViolations().stream().map(RuleViolation::getErrorCode).toList().toString();
+    private static String codes(List<RuleViolation> violations) {
+        return violations.stream().map(RuleViolation::getErrorCode).toList().toString();
     }
 
     private void fail(String message) {

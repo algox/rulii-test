@@ -26,12 +26,15 @@ import org.rulii.rule.Rule;
 import org.rulii.rule.RuleExecutionStatus;
 import org.rulii.ruleflow.RuleFlow;
 import org.rulii.ruleset.RuleSet;
-import org.rulii.test.RuleFlowRun;
-import org.rulii.test.RuleRun;
-import org.rulii.test.RuleSetRun;
-import org.rulii.test.RuleTrace;
+import org.rulii.trace.record.Call;
+import org.rulii.trace.record.CallKind;
+import org.rulii.trace.record.RuleFlowRun;
+import org.rulii.trace.record.RuleRun;
+import org.rulii.trace.record.RuleSetRun;
+import org.rulii.trace.record.RuleTrace;
 import org.rulii.test.Ruler;
-import org.rulii.test.TraceEntry;
+import org.rulii.trace.record.TraceEntry;
+import org.rulii.validation.RuleViolation;
 import org.rulii.validation.RuleViolations;
 
 import java.util.ArrayList;
@@ -145,7 +148,7 @@ class RulerTest {
 
         RuleTrace trace = Ruler.run(signup, email -> (String) null, age -> 12L);
 
-        RuleViolations violations = trace.getViolations();
+        List<RuleViolation> violations = trace.getViolations();
         assertEquals(2, violations.size());
     }
 
@@ -161,7 +164,8 @@ class RulerTest {
                 .build();
         RuleTrace trace = Ruler.run(signup, bindings);
 
-        assertSame(mine, trace.getViolations());
+        assertSame(mine, trace.getBindings().getValue("ruleViolations"), "the own binding is the one used");
+        assertEquals(mine.getViolations(), trace.getViolations());
         assertEquals(1, mine.size());
     }
 
@@ -178,7 +182,9 @@ class RulerTest {
 
         RuleRun runsInner = trace.getRuleRuns("runsInner").get(0);
         RuleSetRun innerRun = trace.getRuleSetRuns("Inner").get(0);
-        assertSame(runsInner, innerRun.getParent());
+        Call action = assertInstanceOf(Call.class, innerRun.getParent(), "under the action that ran it");
+        assertEquals(CallKind.ACTION, action.getKind());
+        assertSame(runsInner, action.getParent());
         assertEquals(List.of("runsInner", "innerRule"), trace.getRuleRuns().stream().map(TraceEntry::getName).toList());
     }
 
@@ -211,7 +217,7 @@ class RulerTest {
 
         assertEquals(1, trace.getRuleRuns("hasName").size(), "only runs with this context: " + trace);
         assertThrows(IllegalStateException.class, ruler::stop);
-        assertSame(context, trace.getRuleContext());
+        assertSame(context.getBindings(), trace.getBindings());
     }
 
     @Test
@@ -233,7 +239,7 @@ class RulerTest {
 
             assertEquals(1, trace.getRuleSetRuns("Eligibility").size(), trace.toString());
             assertEquals(1, trace.getRuleRuns("hasName").size(), "the other thread's runs are not captured");
-            assertNull(trace.getRuleContext());
+            assertNull(trace.getBindings());
             assertNull(trace.getViolations());
         } finally {
             other.shutdownNow();

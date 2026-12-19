@@ -17,8 +17,8 @@
  */
 package org.rulii.test.assertion;
 
-import org.rulii.test.RuleSetRun;
-import org.rulii.test.RuleTrace;
+import org.rulii.trace.record.RuleSetRun;
+import org.rulii.trace.record.RuleTrace;
 
 /**
  * Assertions on the run of one rule set (or decision table).

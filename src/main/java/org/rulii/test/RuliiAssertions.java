@@ -20,6 +20,7 @@ package org.rulii.test;
 import org.rulii.decisiontable.Decision;
 import org.rulii.test.assertion.DecisionAssert;
 import org.rulii.test.assertion.RuleTraceAssert;
+import org.rulii.trace.record.RuleTrace;
 
 /**
  * Entry point of the assertions. They throw {@link AssertionError}, so they work with any test framework.

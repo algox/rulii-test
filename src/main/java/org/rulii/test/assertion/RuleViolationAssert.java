@@ -17,7 +17,7 @@
  */
 package org.rulii.test.assertion;
 
-import org.rulii.test.RuleTrace;
+import org.rulii.trace.record.RuleTrace;
 import org.rulii.validation.RuleViolation;
 import org.rulii.validation.Severity;
 

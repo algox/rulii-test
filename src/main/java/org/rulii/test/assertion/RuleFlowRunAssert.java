@@ -17,8 +17,8 @@
  */
 package org.rulii.test.assertion;
 
-import org.rulii.test.RuleFlowRun;
-import org.rulii.test.RuleTrace;
+import org.rulii.trace.record.RuleFlowRun;
+import org.rulii.trace.record.RuleTrace;
 
 /**
  * Assertions on the run of one rule flow.

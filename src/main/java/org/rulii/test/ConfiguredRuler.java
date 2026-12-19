@@ -23,6 +23,7 @@ import org.rulii.context.RuleContext;
 import org.rulii.context.RuleContextOptions;
 import org.rulii.lib.spring.util.Assert;
 import org.rulii.model.Runnable;
+import org.rulii.trace.record.RuleTrace;
 
 import java.time.Clock;
 import java.time.DateTimeException;

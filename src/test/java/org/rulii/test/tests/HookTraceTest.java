@@ -23,9 +23,9 @@ import org.rulii.context.RuleContext;
 import org.rulii.rule.Rule;
 import org.rulii.ruleflow.RuleFlow;
 import org.rulii.ruleset.RuleSet;
-import org.rulii.test.RuleFlowRun;
-import org.rulii.test.RuleSetRun;
-import org.rulii.test.RuleTrace;
+import org.rulii.trace.record.RuleFlowRun;
+import org.rulii.trace.record.RuleSetRun;
+import org.rulii.trace.record.RuleTrace;
 import org.rulii.test.Ruler;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;

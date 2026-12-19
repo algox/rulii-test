@@ -17,8 +17,8 @@
  */
 package org.rulii.test.assertion;
 
-import org.rulii.test.RuleRun;
-import org.rulii.test.RuleTrace;
+import org.rulii.trace.record.RuleRun;
+import org.rulii.trace.record.RuleTrace;
 
 import java.util.List;
 
