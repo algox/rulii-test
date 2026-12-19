@@ -1,0 +1,3 @@
+scenario;age;email;violations?
+valid;30;jo@example.com;-
+"young; no email";12;null;"age.tooYoung, email.missing"

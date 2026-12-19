@@ -40,3 +40,30 @@ First release. Requires rulii 2.4.0.
 - Plain `AssertionError`s, so the assertions work with any test framework. Every message says what was expected and
   what happened, then shows the run. Numbers compare by value whatever their types (`output("rate", 3.9)` holds for
   a `BigDecimal` of `3.90`); exception types match the exception or any of its causes.
+
+#### Scenario tables
+- `Scenarios.of(target)` runs a rule, rule set, decision table or rule flow once per row of a table (package
+  `org.rulii.test.scenario`), each row giving the inputs and what is expected. The table is a pipe grid in the code
+  (`table("""| ... |""")`), CSV (`csv(...)`), or a file (`file("classpath:scenarios/pricing.md")`, `file:` or a
+  path; `.csv` is CSV, anything else a pipe grid with any text before it), read as rulii reads decision tables.
+  `given(name -> value, ...)` adds bindings every row starts with (made afresh per row); `with(options)` runs every
+  row with `RuleContextOptions` (a fixed clock ...); `language(...)` sets the language of script cells.
+- The header: `scenario` names the row; a plain name is an input, read into the type after a colon (`age:Integer`,
+  a common type's simple name or a full class name), else the type the target declares (input parameters, a
+  decision table's input columns, a rule's method parameters), else text; `name?` is an expectation: `result?`,
+  `status?` (a rule's), `violations?`, `throws?`, `row?` (a decision table's matched rows), `check?` (a free script),
+  or a decision table's output or a binding after the run.
+- Input cells: a literal, `null`, blank (no binding, or the given one), or `= script` (sees the given bindings and
+  the inputs to its left). Expectation cells: a decision table's input-cell test read into the type of the value
+  found (`0.10`, `>= 0.05`, `[0.01..0.03]`, `GOLD, SILVER`, `not(...)`, `null`, `= script`), blank for not checked;
+  `violations?` and `row?` compare as sets of names, `throws?` matches the exception or a cause by class name, `-`
+  means none in all three. Expectation scripts see the run's bindings over `result`, `exception`, `violations`,
+  `trace` and a table's outputs; a false one reports the bindings it read. A row that throws fails unless
+  `throws?` expects it.
+- `tests()` gives one JUnit dynamic test per row (for a `@TestFactory`), named by the `scenario` cell and the line;
+  `verify()` runs every row and throws one `AssertionError` listing every failing row (works without JUnit);
+  `run()` returns a `ScenarioResult` per row (failures, inputs, trace). Each failure shows what was expected and
+  found, the row's inputs and its trace; the report lists every expectation of the row in column order, lined
+  up, the ones that held marked `ok` (`getChecks()`; `getFailures()` has the failed ones), and the inputs include the
+  `given` bindings no column names, marked `(given)`. A mistake in the table (an unknown type, a cell that does not read, a row
+  of the wrong width, an expectation the target cannot have) fails when the table is read, naming the line.
