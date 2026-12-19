@@ -70,9 +70,26 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- Optional: the coverage listener (registered through META-INF/services) runs inside the JUnit launcher,
+             which Maven Surefire, Gradle and the IDEs supply. -->
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-launcher</artifactId>
+            <version>${junit.version}</version>
+            <scope>provided</scope>
+            <optional>true</optional>
+        </dependency>
+
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-engine</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-suite</artifactId>
             <version>${junit.version}</version>
             <scope>test</scope>
         </dependency>

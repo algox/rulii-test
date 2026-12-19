@@ -67,3 +67,19 @@ First release. Requires rulii 2.4.0.
   up, the ones that held marked `ok` (`getChecks()`; `getFailures()` has the failed ones), and the inputs include the
   `given` bindings no column names, marked `(given)`. A mistake in the table (an unknown type, a cell that does not read, a row
   of the wrong width, an expectation the target cannot have) fails when the table is read, naming the line.
+
+#### Rule coverage
+- The coverage of a whole test run, from core's `RuleCoverage` (`org.rulii.trace.coverage`): with rulii-test on the test
+  classpath, a JUnit `TestExecutionListener` (registered through `META-INF/services`) starts it when
+  `junit-platform.properties` has `rulii.coverage.enabled=true` and `rulii.coverage.targets` names a
+  `Supplier<RuleRegistry>` class; `rulii.coverage.minimum.rulesRan` / `bothOutcomes` / `rows` / `flowSteps` /
+  `flowBranches`, `rulii.coverage.exclude.names` / `categories` / `tags`, `rulii.coverage.branches` and
+  `rulii.coverage.output` (default `target/rulii-coverage`) are optional. It counts across every test plan of the
+  JVM; at each plan's end it writes `coverage.txt` and `coverage.json` and prints the summary, with any minimum not
+  met. An unknown `rulii.coverage.*` key is printed, and settings that cannot be used are printed rather than thrown.
+- A JUnit listener cannot fail the build (the launcher logs what a listener throws), so the gate is
+  `RuliiCoverage.verify()` in an `@AfterSuite` method of a `@Suite` class (`junit-platform-suite`): it writes the report
+  and throws an `AssertionError` listing each shortfall and what is missing. `verify(minimums...)` checks other
+  minimums; `verify(report, minimums...)` checks a report from a `RuleCoverage` run by hand, under any framework;
+  `report()` gives the run's coverage so far.
+- `junit-platform-launcher` is a new optional `provided` dependency: only the listener uses it.
