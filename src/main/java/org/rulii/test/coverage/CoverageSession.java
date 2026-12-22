@@ -78,7 +78,7 @@ final class CoverageSession {
             return;
         }
         if (!read.enabled()) return;
-        for (String key : read.unknown()) out.println("[rulii coverage] unknown setting [" + key + "] is ignored.");
+        for (String key : read.unknown()) out.println("[rulii coverage] unknown setting [" + key + "]: RuliiCoverage.verify() will fail.");
         try {
             current = new CoverageSession(read, start(read), null);
         } catch (RuntimeException e) {

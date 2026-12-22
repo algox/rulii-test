@@ -26,6 +26,7 @@ import org.rulii.rule.Rule;
 import org.rulii.ruleflow.RuleFlow;
 import org.rulii.ruleset.RuleSet;
 import org.rulii.trace.record.RuleTrace;
+import org.rulii.trace.record.TraceRecorder;
 import org.rulii.test.Ruler;
 import org.rulii.validation.rules.min.MinValidationRule;
 import org.rulii.validation.rules.notnull.NotNullValidationRule;
@@ -34,6 +35,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.rulii.model.action.Actions.action;
@@ -323,5 +325,33 @@ class RuliiAssertionsTest {
                 notes -> new ArrayList<String>(), fastTrack -> false);
         assertThat(trace).rule("adult").failed().ranOtherwise();
         assertThat(trace).ruleSet("Eligibility").stoppedAfter("adult");
+    }
+
+    // What an assertion cannot judge
+
+    @Test
+    void anAssertionOnRulesNamesAtLeastOne() {
+        RuleTrace trace = eligibility("Ann", 34, "GOLD");
+        List<Executable> empty = List.of(() -> assertThat(trace).passed(), () -> assertThat(trace).failed(),
+                () -> assertThat(trace).skipped(), () -> assertThat(trace).ran(), () -> assertThat(trace).didNotRun());
+        for (Executable assertion : empty) {
+            assertEquals("At least one rule name must be provided.",
+                    assertThrows(IllegalArgumentException.class, assertion).getMessage());
+        }
+    }
+
+    @Test
+    void aTraceCutShortIsRefused() {
+        List<Rule> rules = new ArrayList<>();
+        for (int i = 0; i < 6_000; i++) rules.add(Rule.builder().name("r" + i).given(condition(() -> true)).build());
+        RuleSet<?> big = RuleSet.builder().with("big").rules(rules).build();
+
+        RuleTrace trace = Ruler.run(big, RuleContext.builder().build());
+        assertTrue(trace.isTruncated(), "6,000 rules pass the default 10,000 nodes");
+        contains(failure(() -> assertThat(trace)), "The trace was cut short", "maxNodes(...)");
+
+        RuleTrace whole = TraceRecorder.builder().standard().references(true).maxNodes(100_000).build()
+                .run(big, RuleContext.builder().build());
+        assertThat(whole).passed("r0", "r5999");
     }
 }

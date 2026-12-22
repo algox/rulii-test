@@ -33,7 +33,7 @@ First release. Requires rulii 2.4.0.
   negatives, `errored`), `ruleFlow(name)` (`exitedEarly`, `handled`, `ranFinalizer`, `extractedResult`,
   `ranCommands(n)`, `errored`), `hasViolation(code)`,
   `violation(code)` (`fromRule`, `hasSeverity`, `hasMessage`, `messageContains`,
-  `hasParam`) and `violation(code, n)` when a code was reported more than once, `hasViolations(n)`, `hasNoViolations()`, `binding(name)`, `result()`, `threw(type)`, `didNotThrow()`.
+  `hasParam`) and `violation(code, n)` when a code was reported more than once, `hasViolations(n)`, `hasNoViolations()`, `binding(name)`, `result()`, `threw(type)`, `didNotThrow()`. The name lists take at least one name (`passed()` with none is refused, not passed), and a trace cut short by the recorder's limits (`isTruncated()`) is refused: record it whole with `TraceRecorder.builder().maxNodes(...)`.
 - `RuliiAssertions.assertThat(decision)`: `matched`, `noMatch`, `usedDefaults`, `matchedRow(row)`,
   `matchedRows(rows...)`, `output(name, value)`. A row is named by its id (`gold`), its rule's name (`Rate_gold`), or
   `row3` when it has no id.
@@ -76,10 +76,10 @@ First release. Requires rulii 2.4.0.
   `flowBranches`, `rulii.coverage.exclude.names` / `categories` / `tags`, `rulii.coverage.branches` and
   `rulii.coverage.output` (default `target/rulii-coverage`) are optional. It counts across every test plan of the
   JVM; at each plan's end it writes `coverage.txt` and `coverage.json` and prints the summary, with any minimum not
-  met. An unknown `rulii.coverage.*` key is printed, and settings that cannot be used are printed rather than thrown.
+  met. An unknown `rulii.coverage.*` key is printed and fails `verify()` (a misspelt minimum would check nothing), and settings that cannot be used are printed rather than thrown.
 - A JUnit listener cannot fail the build (the launcher logs what a listener throws), so the gate is
   `RuliiCoverage.verify()` in an `@AfterSuite` method of a `@Suite` class (`junit-platform-suite`): it writes the report
-  and throws an `AssertionError` listing each shortfall and what is missing. `verify(minimums...)` checks other
+  and throws an `AssertionError` listing each shortfall and what is missing, or when no minimum is set. `verify(minimums...)` checks other
   minimums; `verify(report, minimums...)` checks a report from a `RuleCoverage` run by hand, under any framework;
   `report()` gives the run's coverage so far.
 - `junit-platform-launcher` is a new optional `provided` dependency: only the listener uses it.

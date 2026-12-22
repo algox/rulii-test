@@ -36,6 +36,9 @@ import java.util.List;
  * {@link #rule(String)} fails and says so: pick a run with {@link #rule(String, int)}, or assert on all of them
  * with {@link #everyRun(String)}.
  *
+ * <p>A trace cut short by the recorder's limits ({@link RuleTrace#isTruncated()}) is refused: an assertion on it
+ * could pass or fail on what it left out.
+ *
  * @author Max Arulananthan
  * @since 2.4
  */
@@ -47,10 +50,17 @@ public final class RuleTraceAssert {
      * Use {@link org.rulii.test.RuliiAssertions#assertThat(RuleTrace)}.
      *
      * @param trace the trace; must not be null.
+     * @throws AssertionError when the trace was cut short ({@link RuleTrace#isTruncated()}): what it left out could
+     *                        make an assertion pass or fail wrongly.
      */
     public RuleTraceAssert(RuleTrace trace) {
         super();
         Assert.notNull(trace, "trace cannot be null.");
+        if (trace.isTruncated()) {
+            throw new AssertionError("The trace was cut short (a limit on its nodes or depth was reached), so "
+                    + "assertions on it could pass or fail on what is missing. Record it whole: "
+                    + "TraceRecorder.builder().references(true).maxNodes(...).maxDepth(...).build(), then assertThat(trace).");
+        }
         this.trace = trace;
     }
 
@@ -98,10 +108,11 @@ public final class RuleTraceAssert {
     /**
      * Asserts each of the rules ran once and passed.
      *
-     * @param ruleNames the rules' names.
+     * @param ruleNames the rules' names; at least one.
      * @return this.
      */
     public RuleTraceAssert passed(String... ruleNames) {
+        Assert.isTrue(ruleNames.length > 0, "At least one rule name must be provided.");
         for (String name : ruleNames) rule(name).passed();
         return this;
     }
@@ -109,10 +120,11 @@ public final class RuleTraceAssert {
     /**
      * Asserts each of the rules ran once and failed.
      *
-     * @param ruleNames the rules' names.
+     * @param ruleNames the rules' names; at least one.
      * @return this.
      */
     public RuleTraceAssert failed(String... ruleNames) {
+        Assert.isTrue(ruleNames.length > 0, "At least one rule name must be provided.");
         for (String name : ruleNames) rule(name).failed();
         return this;
     }
@@ -120,10 +132,11 @@ public final class RuleTraceAssert {
     /**
      * Asserts each of the rules ran once and was skipped.
      *
-     * @param ruleNames the rules' names.
+     * @param ruleNames the rules' names; at least one.
      * @return this.
      */
     public RuleTraceAssert skipped(String... ruleNames) {
+        Assert.isTrue(ruleNames.length > 0, "At least one rule name must be provided.");
         for (String name : ruleNames) rule(name).skipped();
         return this;
     }
@@ -131,10 +144,11 @@ public final class RuleTraceAssert {
     /**
      * Asserts each of the rules ran at least once. Follow with {@link RunOrderAssert#inOrder()} to check the order.
      *
-     * @param ruleNames the rules' names.
+     * @param ruleNames the rules' names; at least one.
      * @return assertions on their order.
      */
     public RunOrderAssert ran(String... ruleNames) {
+        Assert.isTrue(ruleNames.length > 0, "At least one rule name must be provided.");
         for (String name : ruleNames) runsOf(name);
         return new RunOrderAssert(Arrays.asList(ruleNames), trace, this);
     }
@@ -142,10 +156,11 @@ public final class RuleTraceAssert {
     /**
      * Asserts none of the rules ran.
      *
-     * @param ruleNames the rules' names.
+     * @param ruleNames the rules' names; at least one.
      * @return this.
      */
     public RuleTraceAssert didNotRun(String... ruleNames) {
+        Assert.isTrue(ruleNames.length > 0, "At least one rule name must be provided.");
         for (String name : ruleNames) {
             List<RuleRun> runs = trace.getRuleRuns(name);
             if (!runs.isEmpty()) {

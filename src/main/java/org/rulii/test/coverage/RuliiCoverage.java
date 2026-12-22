@@ -74,11 +74,16 @@ public final class RuliiCoverage {
      * Checks the test run's coverage so far against the minimums in {@code junit-platform.properties}, and
      * writes the report files as they stand. Call it once every test has run: from an {@code @AfterSuite} method.
      *
-     * @throws AssertionError when a minimum is not met, or when the run's coverage is not running (switched off,
-     *                        or its settings could not be used); the message says which and why.
+     * @throws AssertionError when a minimum is not met, when the run's coverage is not running (switched off,
+     *                        or its settings could not be used), when a {@code rulii.coverage.*} key is not one it
+     *                        knows (a misspelt minimum would check nothing), or when no minimum is set; the message
+     *                        says which and why.
      */
     public static void verify() {
         CoverageSession session = running();
+        knownSettings(session);
+        if (session.settings.minimums().isEmpty()) throw new AssertionError("Rule coverage has no minimum to check: "
+                + "set " + CoverageSettings.MINIMUM + "<measure> in junit-platform.properties, or call verify(Minimum...).");
         verify(session, session.settings.minimums().toArray(new Minimum[0]));
     }
 
@@ -87,11 +92,14 @@ public final class RuliiCoverage {
      * {@code junit-platform.properties}), and writes the report files as they stand.
      *
      * @param minimums the least coverage wanted.
-     * @throws AssertionError when a minimum is not met, or when the run's coverage is not running.
+     * @throws AssertionError when a minimum is not met, when the run's coverage is not running, or when a
+     *                        {@code rulii.coverage.*} key is not one it knows.
      */
     public static void verify(Minimum... minimums) {
         Assert.notNull(minimums, "minimums cannot be null.");
-        verify(running(), minimums);
+        CoverageSession session = running();
+        knownSettings(session);
+        verify(session, minimums);
     }
 
     /**
@@ -133,6 +141,12 @@ public final class RuliiCoverage {
                 + ") in junit-platform.properties.");
         if (session.coverage == null) throw new AssertionError("Rule coverage did not start: " + session.failure);
         return session;
+    }
+
+    /** A misspelt key is a setting that silently does nothing (a minimum, an exclusion): refuse to pass over it. */
+    private static void knownSettings(CoverageSession session) {
+        if (!session.settings.unknown().isEmpty()) throw new AssertionError("Rule coverage has settings it does not "
+                + "know: " + session.settings.unknown() + ". Check the spelling in junit-platform.properties.");
     }
 
     private static String message(List<Shortfall> shortfalls, Path text) {

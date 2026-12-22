@@ -144,12 +144,32 @@ public class CoverageListenerTest {
     }
 
     @Test
-    void anUnknownSettingIsPrinted() {
+    void anUnknownSettingIsPrintedAndFailsTheGate() {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        CoverageTesting.planStarted(enabled("rulii.coverage.minimum.row", "90"), print(out));
+        CoverageTesting.planStarted(enabled("rulii.coverage.minimum.rulesran", "90",
+                "rulii.coverage.minimum.rulesRan", "50"), print(out));
         assertTrue(out.toString(StandardCharsets.UTF_8)
-                .contains("unknown setting [rulii.coverage.minimum.row] is ignored."));
+                .contains("unknown setting [rulii.coverage.minimum.rulesran]: RuliiCoverage.verify() will fail."));
         assertTrue(CoverageTesting.isRunning());
+        CoverageFixtures.CHECKS.run(age -> 30);
+
+        AssertionError error = assertThrows(AssertionError.class, RuliiCoverage::verify);
+        assertEquals("Rule coverage has settings it does not know: [rulii.coverage.minimum.rulesran]. Check the "
+                + "spelling in junit-platform.properties.", error.getMessage());
+        assertThrows(AssertionError.class, () -> RuliiCoverage.verify(Minimum.rulesRan(50)));
+        CoverageTesting.planFinished(print(out));
+        assertTrue(Files.exists(folder.resolve("coverage.txt")), "the report is still written");
+    }
+
+    @Test
+    void theGateWithNoMinimumFails() {
+        CoverageTesting.planStarted(enabled(), print(new ByteArrayOutputStream()));
+        CoverageFixtures.CHECKS.run(age -> 30);
+
+        AssertionError error = assertThrows(AssertionError.class, RuliiCoverage::verify);
+        assertEquals("Rule coverage has no minimum to check: set rulii.coverage.minimum.<measure> in "
+                + "junit-platform.properties, or call verify(Minimum...).", error.getMessage());
+        assertDoesNotThrow(() -> RuliiCoverage.verify(Minimum.rulesRan(50)));
     }
 
     @Test
