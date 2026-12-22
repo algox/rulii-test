@@ -263,12 +263,12 @@ class RuliiAssertionsTest {
     }
 
     @Test
-    void aCapturedTraceHasNoBindingsOrViolations() {
+    void aCapturedTraceHasNoBindingsButItsRulesViolations() {
         RuleTrace trace = Ruler.capture(() -> LoanRules.HAS_NAME.run(name -> "Ann"));
 
         assertThat(trace).rule("hasName").passed();
         contains(failure(() -> assertThat(trace).binding("name")), "A captured trace has no context");
-        contains(failure(() -> assertThat(trace).hasNoViolations()), "a captured trace does not collect them");
+        assertThat(trace).hasNoViolations();     // what its rules added: none
     }
 
     // Decisions

@@ -16,7 +16,8 @@ First release. Requires rulii 2.4.0.
   list) and its bindings afterwards (`getBindings()`). It never throws: the exception is in the trace. When nothing
   is bound as `ruleViolations`, a `RuleViolations` is bound first so violations can be read afterwards.
 - `Ruler.capture(work)` records the rules that run on the calling thread while the work runs, including rules run
-  by application code (`rule.run(bindings)` inside a service). Other threads are not recorded.
+  by application code (`rule.run(bindings)` inside a service). Other threads are not recorded. A captured trace has
+  no bindings, but its violations are those its rules added (`hasNoViolations()` and `hasViolation(code)` work on it).
 - `Ruler.attach(context)` ... `stop()` records everything run with a context, its forks included.
 - `Ruler.with(options)` sets up a `ConfiguredRuler` once (rulii 2.4's `RuleContextOptions.builder()`: locale, message
   bundles, registry ...) for many runs, each with a fresh context; `clock("2026-12-16T09:00:00Z")` or
@@ -66,7 +67,7 @@ First release. Requires rulii 2.4.0.
   found, the row's inputs and its trace; the report lists every expectation of the row in column order, lined
   up, the ones that held marked `ok` (`getChecks()`; `getFailures()` has the failed ones), and the inputs include the
   `given` bindings no column names, marked `(given)`. A mistake in the table (an unknown type, a cell that does not read, a row
-  of the wrong width, an expectation the target cannot have) fails when the table is read, naming the line.
+  of the wrong width, an expectation the target cannot have) fails when the table is read, naming the line (a cell of an expectation column with no type is read when its row runs, as the value it checks is known only then).
 
 #### Rule coverage
 - The coverage of a whole test run, from core's `RuleCoverage` (`org.rulii.trace.coverage`): with rulii-test on the test

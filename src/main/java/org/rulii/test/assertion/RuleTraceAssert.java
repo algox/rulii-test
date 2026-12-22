@@ -340,11 +340,9 @@ public final class RuleTraceAssert {
         return runs.get(0);
     }
 
+    /** The trace's violations; none when it has none (a trace collects what its rules added, captures included). */
     private List<RuleViolation> violations() {
-        if (trace.getViolations() == null) {
-            fail("The trace has no violations to check: a captured trace does not collect them; use Ruler.run.");
-        }
-        return trace.getViolations();
+        return trace.getViolations() == null ? List.of() : trace.getViolations();
     }
 
     private static String codes(List<RuleViolation> violations) {

@@ -76,7 +76,8 @@ import java.util.List;
  * a false one reports the bindings it read.</p>
  *
  * <p>Every row runs on its own: fresh bindings, a fresh context, its own trace (through
- * {@link org.rulii.test.Ruler}). A mistake in the table fails when the table is read, naming the line.</p>
+ * {@link org.rulii.test.Ruler}). A mistake in the table fails when the table is read, naming the line (a cell of
+ * an expectation column with no type is read when its row runs, as the value it checks is known only then).</p>
  *
  * @author Max Arulananthan
  * @since 2.4

@@ -122,8 +122,8 @@ public final class Ruler {
 
     /**
      * Records the rules, rule sets, decision tables and rule flows your code runs on the calling thread, however
-     * they are started, and the work they hand to other threads. A captured trace has no result, violations or
-     * bindings: there is no one context to read them from.
+     * they are started, and the work they hand to other threads. A captured trace has no result or bindings: there
+     * is no one context to read them from; its violations are those the recorded rules added.
      *
      * @param work the code to run; must not be null.
      * @return the trace; never null. An exception the work throws is in the trace, not thrown.
