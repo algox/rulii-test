@@ -33,11 +33,13 @@ import org.rulii.validation.rules.min.MinValidationRule;
 import org.rulii.validation.rules.notnull.NotNullValidationRule;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.rulii.model.action.Actions.action;
 import static org.rulii.model.condition.Conditions.condition;
@@ -354,5 +356,17 @@ class RuliiAssertionsTest {
         RuleTrace whole = TraceRecorder.builder().standard().references(true).maxNodes(100_000).build()
                 .run(big, RuleContext.builder().build());
         assertThat(whole).passed("r0", "r5999");
+    }
+
+    @Test
+    void aCircularCauseIsSearchedOnce() {
+        RuntimeException a = new RuntimeException("a");
+        a.initCause(new RuntimeException("b", a));
+        RuleTrace trace = Ruler.run(Rule.builder().name("circular").given(condition(() -> { throw a; })).build());
+
+        assertThat(trace).rule("circular").errored(RuntimeException.class);
+        String message = assertTimeoutPreemptively(Duration.ofSeconds(5),
+                () -> failure(() -> assertThat(trace).rule("circular").errored(IllegalStateException.class)));
+        contains(message, "rule [circular]", "IllegalStateException");
     }
 }

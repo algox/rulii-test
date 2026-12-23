@@ -29,6 +29,7 @@ import org.rulii.convert.ConverterRegistry;
 import org.rulii.decisiontable.CellTest;
 import org.rulii.decisiontable.Decision;
 import org.rulii.decisiontable.Match;
+import org.rulii.lib.spring.core.NestedExceptionUtils;
 import org.rulii.test.Ruler;
 import org.rulii.test.scenario.Column.Binds;
 import org.rulii.test.scenario.Column.ExpectCell;
@@ -363,11 +364,10 @@ final class RowRunner {
     }
 
     private static boolean causedBy(Throwable thrown, String name) {
-        for (Throwable current = thrown; current != null; current = current.getCause()) {
+        for (Throwable current : NestedExceptionUtils.getCauseChain(thrown)) {
             for (Class<?> type = current.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
                 if (type.getSimpleName().equals(name) || type.getName().equals(name)) return true;
             }
-            if (current.getCause() == current) break;
         }
         return false;
     }

@@ -17,6 +17,8 @@
  */
 package org.rulii.test.assertion;
 
+import org.rulii.lib.spring.core.NestedExceptionUtils;
+
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -76,10 +78,6 @@ final class Failures {
      * @return whether the throwable or one of its causes is of the type.
      */
     static boolean causedBy(Throwable throwable, Class<? extends Throwable> type) {
-        for (Throwable current = throwable; current != null; current = current.getCause()) {
-            if (type.isInstance(current)) return true;
-            if (current.getCause() == current) break;
-        }
-        return false;
+        return NestedExceptionUtils.getCauseChain(throwable).stream().anyMatch(type::isInstance);
     }
 }

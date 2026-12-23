@@ -28,6 +28,7 @@ import org.rulii.model.Runnable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -169,6 +170,7 @@ public final class Scenarios {
 
     /**
      * Reads a table from a file: {@code classpath:scenarios/pricing.md}, {@code file:/path/pricing.csv}, or a path.
+     * One starting with {@code file:/} is a URL, as {@code path.toUri()} gives it.
      * A {@code .csv} file is CSV; anything else is a pipe grid (a {@code .md} file, with any text before the grid).
      *
      * @param location where the file is.
@@ -184,7 +186,11 @@ public final class Scenarios {
             source = location.substring(CLASSPATH.length());
             text = resource(source);
         } else {
-            source = location.startsWith(FILE) ? location.substring(FILE.length()) : location;
+            if (location.startsWith(FILE + "/")) {
+                source = Path.of(URI.create(location.replace(" ", "%20"))).toString();
+            } else {
+                source = location.startsWith(FILE) ? location.substring(FILE.length()) : location;
+            }
             Path path = Path.of(source);
             if (!Files.isRegularFile(path)) throw new IllegalArgumentException("No scenario file at [" + path.toAbsolutePath() + "].");
             try {

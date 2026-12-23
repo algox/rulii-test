@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.rulii.convert.ConverterRegistry;
 import org.rulii.decisiontable.CellTest;
 import org.rulii.model.function.Function;
+import org.rulii.rule.Rule;
 import org.rulii.ruleset.RuleSet;
 import org.rulii.test.scenario.ScenarioResult;
 import org.rulii.test.scenario.ScenarioTable;
@@ -28,6 +29,7 @@ import org.rulii.test.scenario.Scenarios;
 import org.rulii.validation.rules.Validators;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.rulii.model.condition.Conditions.condition;
 
 /**
  * Expectations that do not hold: each kind fails its row with a message saying what was expected and found, and
@@ -303,5 +307,22 @@ class ScenarioExpectationsTest {
         assertEquals("[line 2]", result.getDisplayName());
         assertEquals("[line 2] passed", result.toString());
         assertTrue(result.report().startsWith("Scenario [line 2] passed:" + System.lineSeparator() + "  discount?  0.1  ok"), result.report());
+    }
+
+    @Test
+    void aCircularCauseIsSearchedOnce() {
+        RuntimeException a = new RuntimeException("a");
+        a.initCause(new RuntimeException("b", a));
+        Rule circular = Rule.builder().name("circular").given(condition(() -> { throw a; })).build();
+        ScenarioTable table = Scenarios.of(circular).table("""
+                | scenario | throws?               |
+                | in it    | RuntimeException      |
+                | not      | IllegalStateException |
+                """);
+
+        List<ScenarioResult> results = assertTimeoutPreemptively(Duration.ofSeconds(5), table::run);
+        assertEquals(List.of(), results.get(0).getFailures());
+        assertTrue(results.get(1).getFailures().get(0).startsWith("throws?  expected IllegalStateException  but the run threw "),
+                results.get(1).getFailures().toString());
     }
 }

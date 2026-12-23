@@ -160,4 +160,21 @@ class ScenarioReadingTest {
         assertEquals("ScenarioTable{scenarios/shipping.md, 2 scenarios}",
                 Scenarios.of(ScenarioRules.SHIPPING).file("classpath:scenarios/shipping.md").toString());
     }
+
+    @Test
+    void aFileUrlNamesAFile(@TempDir Path folder) throws IOException {
+        Path file = Files.createDirectory(folder.resolve("with space")).resolve("shipping.csv");
+        Files.writeString(file, "a:Integer,status?\n1,PASS\n");
+        String slashes = file.toString().replace('\\', '/');
+        String path = slashes.startsWith("/") ? slashes : "/" + slashes;
+
+        for (String location : List.of(file.toUri().toString(), "file:" + path, "file://" + path)) {
+            ScenarioTable table = Scenarios.of(ScenarioRules.ANY).file(location);
+            table.verify();
+            assertEquals(file.toString(), table.getSource(), location);
+        }
+
+        String missing = file.resolveSibling("none.csv").toUri().toString();
+        assertTrue(refused(() -> Scenarios.of(ScenarioRules.ANY).file(missing)).startsWith("No scenario file at ["));
+    }
 }
