@@ -32,14 +32,8 @@ public final class RuleFlowRunAssert {
     private final RuleFlowRun run;
     private final RuleTrace trace;
 
-    /**
-     * Use {@link org.rulii.test.RuliiAssertions}.
-     *
-     * @param what  what the run is, for messages ("rule flow [Checkout]").
-     * @param run   the run.
-     * @param trace the trace it comes from.
-     */
-    public RuleFlowRunAssert(String what, RuleFlowRun run, RuleTrace trace) {
+    /** Made by {@link RuleTraceAssert}. */
+    RuleFlowRunAssert(String what, RuleFlowRun run, RuleTrace trace) {
         super();
         this.what = what;
         this.run = run;

@@ -38,9 +38,11 @@ import org.rulii.test.scenario.Column.Scenario;
 import org.rulii.trace.record.RuleRun;
 import org.rulii.trace.record.RuleTrace;
 import org.rulii.trace.record.TraceNode;
+import org.rulii.trace.record.TraceWatch;
 import org.rulii.validation.RuleViolation;
 
 import java.lang.reflect.Type;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -57,11 +59,6 @@ import java.util.Set;
  * @since 2.4
  */
 final class RowRunner {
-
-    static final String RESULT = "result";
-    static final String EXCEPTION = "exception";
-    static final String VIOLATIONS = "violations";
-    static final String TRACE = "trace";
 
     private final Target target;
     private final List<BindingDeclaration<?>> given;
@@ -229,23 +226,33 @@ final class RowRunner {
         private String compare(ExpectCell cell, Object actual) {
             CellTest test = cell.test();
             if (test == null) {
-                if (actual == null) {
-                    return cell.text().equals("null") ? null : "expected " + cell.text() + "  but was null";
+                // A null has no type to read the cell for; the test's answer for null is the same whichever it is read as.
+                List<Class<?>> types = actual != null ? List.of(typeOf(actual)) : List.of(BigDecimal.class, String.class);
+                IllegalArgumentException unreadable = null;
+                for (int i = 0; test == null && i < types.size(); i++) {
+                    try {
+                        test = CellTest.parse(cell.text(), types.get(i), language, registry);
+                    } catch (IllegalArgumentException e) {
+                        unreadable = e;
+                    }
                 }
-                Class<?> type = typeOf(actual);
-                try {
-                    test = CellTest.parse(cell.text(), type, language, registry);
-                } catch (IllegalArgumentException e) {
-                    return "cannot read [" + cell.text() + "] for a " + type.getSimpleName() + " value (" + e.getMessage()
-                            + "); the value was " + Show.value(actual) + "; a script (= ...) can test it";
+                if (test == null) {
+                    return "cannot read [" + cell.text() + "] for a " + (actual != null ? types.get(0).getSimpleName() : "null")
+                            + " value (" + unreadable.getMessage() + "); the value was " + Show.value(actual)
+                            + "; a script (= ...) can test it";
                 }
             }
             return test.test(actual, null) ? null : "expected " + cell.text() + "  but was " + Show.value(actual);
         }
 
+        /** The run's violations; empty when it reported none. */
+        private List<RuleViolation> violations() {
+            return trace.getViolations() == null ? List.of() : trace.getViolations();
+        }
+
         private String violations(ExpectCell cell) {
             List<String> actual = new ArrayList<>();
-            for (RuleViolation violation : trace.getViolations()) actual.add(violation.getErrorCode());
+            for (RuleViolation violation : violations()) actual.add(violation.getErrorCode());
             Set<String> expected = names(cell.text());
             if (expected.equals(new LinkedHashSet<>(actual))) return null;
             return "expected " + (expected.isEmpty() ? "none" : expected) + "  but were " + (actual.isEmpty() ? "none" : actual);
@@ -311,10 +318,10 @@ final class RowRunner {
             if (scriptContext != null) return scriptContext;
             RuleContext context = newContext();
             ScopedBindings bindings = context.getBindings();
-            bindTyped(bindings, RESULT, trace.getResult());
-            bindTyped(bindings, EXCEPTION, trace.getException());
-            bindings.bind(VIOLATIONS, List.class, trace.getViolations());
-            bindings.bind(TRACE, RuleTrace.class, trace);
+            bindTyped(bindings, TraceWatch.RESULT, trace.getResult());
+            bindTyped(bindings, TraceWatch.EXCEPTION, trace.getException());
+            bindings.bind(TraceWatch.VIOLATIONS, List.class, violations());
+            bindings.bind(TraceWatch.TRACE, RuleTrace.class, trace);
             Decision decision = decision();
             if (decision != null && !decision.getMatches().isEmpty()) {
                 // the first matching row's outputs, or the defaults

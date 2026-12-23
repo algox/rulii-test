@@ -81,6 +81,42 @@ public final class CoverageFixtures {
         }
     }
 
+    private static RuleRegistry broken() {
+        throw new IllegalStateException("rule [adult] is broken");
+    }
+
+    /** A targets class whose own static field fails. */
+    public static class FailingFieldTargets implements Supplier<RuleRegistry> {
+
+        private static final RuleRegistry RULES = broken();
+
+        public FailingFieldTargets() {
+            super();
+        }
+
+        @Override
+        public RuleRegistry get() {
+            return RULES;
+        }
+    }
+
+    /** A targets class whose rules are in a class with a static field that fails. */
+    public static class FailingRulesTargets implements Supplier<RuleRegistry> {
+
+        private static class Rules {
+            private static final RuleRegistry ALL = broken();
+        }
+
+        public FailingRulesTargets() {
+            super();
+        }
+
+        @Override
+        public RuleRegistry get() {
+            return Rules.ALL;
+        }
+    }
+
     /** A test class whose test runs the rule set both ways. */
     public static class FixtureRun {
 

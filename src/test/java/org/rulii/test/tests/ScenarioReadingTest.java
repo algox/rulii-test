@@ -57,7 +57,7 @@ class ScenarioReadingTest {
 
     @TestFactory
     Stream<DynamicTest> aCsvFileOnTheClasspath() {
-        return Scenarios.of(ScenarioRules.SIGNUP).file("classpath:/scenarios/signup.csv").tests();
+        return ScenarioRules.signup().file("classpath:/scenarios/signup.csv").tests();
     }
 
     @Test
@@ -69,7 +69,7 @@ class ScenarioReadingTest {
         assertEquals("gold [scenarios/shipping.md:7]", results.get(0).getDisplayName());
         assertTrue(results.get(1).isPassed(), results.get(1).report());
         assertEquals("young; no email [scenarios/signup.csv:3]",
-                Scenarios.of(ScenarioRules.SIGNUP).file("classpath:scenarios/signup.csv").run().get(1).getDisplayName());
+                ScenarioRules.signup().file("classpath:scenarios/signup.csv").run().get(1).getDisplayName());
     }
 
     @Test

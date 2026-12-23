@@ -32,14 +32,8 @@ public final class RuleSetRunAssert {
     private final RuleSetRun run;
     private final RuleTrace trace;
 
-    /**
-     * Use {@link org.rulii.test.RuliiAssertions}.
-     *
-     * @param what  what the run is, for messages ("rule set [Eligibility]").
-     * @param run   the run.
-     * @param trace the trace it comes from.
-     */
-    public RuleSetRunAssert(String what, RuleSetRun run, RuleTrace trace) {
+    /** Made by {@link RuleTraceAssert}. */
+    RuleSetRunAssert(String what, RuleSetRun run, RuleTrace trace) {
         super();
         this.what = what;
         this.run = run;
@@ -70,7 +64,7 @@ public final class RuleSetRunAssert {
      *
      * @return this.
      */
-    public RuleSetRunAssert notStopped() {
+    public RuleSetRunAssert didNotStop() {
         if (run.isStopped()) {
             Failures.fail("Expected " + what + " not to stop, but it stopped after "
                     + (run.getStoppedAfter() == null ? "no rule" : "rule [" + run.getStoppedAfter().getName() + "]")

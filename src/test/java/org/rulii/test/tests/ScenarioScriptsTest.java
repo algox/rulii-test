@@ -66,7 +66,7 @@ class ScenarioScriptsTest {
                 | total:Integer | count:Integer | throws?          | check?                                       |
                 | 1             | 0             | ArithmeticException | = ${exception.message.contains('Divide')} |
                 """));
-        allPass(Scenarios.of(ScenarioRules.SIGNUP).language("jakarta-el").table("""
+        allPass(ScenarioRules.signup().language("jakarta-el").table("""
                 | age | email | check?                                                     |
                 | 12  | a@b   | = ${violations.size() == 1 && violations[0].errorCode == 'age.tooYoung'} |
                 """));
@@ -82,7 +82,7 @@ class ScenarioScriptsTest {
 
     @Test
     void scriptsInTheListColumns() {
-        allPass(Scenarios.of(ScenarioRules.SIGNUP).language("jakarta-el").table("""
+        allPass(ScenarioRules.signup().language("jakarta-el").table("""
                 | age | email | violations?                 |
                 | 12  | null  | = ${violations.size() == 2} |
                 """));

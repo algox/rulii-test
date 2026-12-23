@@ -36,6 +36,7 @@ import org.rulii.test.Ruler;
 import org.rulii.trace.record.TraceEntry;
 import org.rulii.validation.RuleViolation;
 import org.rulii.validation.RuleViolations;
+import org.rulii.validation.ValidationException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -146,10 +147,41 @@ class RulerTest {
                 .rule(org.rulii.validation.rules.Validators.min(org.rulii.validation.rules.Validators.binding("age"), 18L).build())
                 .build();
 
-        RuleTrace trace = Ruler.run(signup, email -> (String) null, age -> 12L);
+        RuleTrace trace = Ruler.run(signup, email -> (String) null, age -> 12L, ruleViolations -> new RuleViolations());
 
         List<RuleViolation> violations = trace.getViolations();
         assertEquals(2, violations.size());
+    }
+
+    @Test
+    void aMissingRuleViolationsBindingIsTheErrorTheApplicationGets() {
+        Rule rule = org.rulii.validation.rules.Validators.notNull(org.rulii.validation.rules.Validators.binding("email")).build();
+        Bindings bindings = Bindings.builder().standard();
+        bindings.bind("email", String.class);
+
+        Exception outside = assertThrows(UnrulyException.class, () -> rule.run(bindings));
+        RuleTrace trace = Ruler.run(rule, bindings);
+
+        assertEquals(outside.getMessage(), trace.getException().getMessage());
+        assertTrue(trace.getException().getCause().getMessage().contains("RuleViolations not defined"), trace.toString());
+        assertEquals(1, bindings.size(), "nothing is added to the caller's bindings");
+    }
+
+    @Test
+    void aValidatingRuleSetNeedsNoRuleViolationsBinding() {
+        RuleSet<?> signup = RuleSet.builder().with("Signup3")
+                .rule(org.rulii.validation.rules.Validators.notNull(org.rulii.validation.rules.Validators.binding("email")).build())
+                .validating()
+                .build();
+        Bindings bindings = Bindings.builder().standard();
+        bindings.bind("email", String.class);
+
+        for (int run = 1; run <= 2; run++) {
+            RuleTrace trace = Ruler.run(signup, bindings);
+            assertInstanceOf(ValidationException.class, trace.getException());
+            assertEquals(1, trace.getViolations().size(), "only its own, run " + run);
+        }
+        assertEquals(1, bindings.size(), "nothing is added to the caller's bindings");
     }
 
     @Test
@@ -218,6 +250,24 @@ class RulerTest {
         assertEquals(1, trace.getRuleRuns("hasName").size(), "only runs with this context: " + trace);
         assertThrows(IllegalStateException.class, ruler::stop);
         assertSame(context.getBindings(), trace.getBindings());
+    }
+
+    @Test
+    void aRulerLeftByAnExceptionStopsRecording() {
+        RuleContext context = RuleContext.builder().build(name -> "Ann");
+
+        assertThrows(UnsupportedOperationException.class, () -> {
+            try (Ruler ruler = Ruler.attach(context)) {
+                assertTrue(context.getContextTracer().hasCallListeners());
+                throw new UnsupportedOperationException("the test itself");
+            }
+        });
+        assertFalse(context.getContextTracer().hasCallListeners());
+
+        try (Ruler ruler = Ruler.attach(context)) {
+            LoanRules.HAS_NAME.run(context);
+            assertEquals(1, ruler.stop().getRuleRuns("hasName").size());
+        }
     }
 
     @Test

@@ -173,6 +173,19 @@ public class CoverageListenerTest {
     }
 
     @Test
+    void aStaticFieldThatFailsIsWhyCoverageDidNotStart() {
+        Map.of(CoverageFixtures.FailingFieldTargets.class, "could not be created",
+                CoverageFixtures.FailingRulesTargets.class, "failed").forEach((targets, what) -> {
+            CoverageTesting.clear();
+            CoverageTesting.planStarted(Map.of("rulii.coverage.enabled", "true",
+                    "rulii.coverage.targets", targets.getName()), new PrintStream(new ByteArrayOutputStream()));
+            assertEquals("Rule coverage did not start: rulii.coverage.targets [" + targets.getName() + "] " + what
+                            + ": java.lang.IllegalStateException: rule [adult] is broken",
+                    assertThrows(AssertionError.class, RuliiCoverage::verify).getMessage());
+        });
+    }
+
+    @Test
     void theTargetsClassMustSupplyARegistry() {
         assertTrue(assertThrows(IllegalArgumentException.class, () -> CoverageTesting.registry(null))
                 .getMessage().startsWith("rulii.coverage.targets is not set"));

@@ -292,7 +292,7 @@ public final class RuleTraceAssert {
             fail("Expected a binding [" + name + "] after the run, but there is none.");
         }
         Object value = bindings.getValue(name);
-        return new ValueAssert("binding [" + name + "]", value, "Run", trace);
+        return new ValueAssert("binding [" + name + "]", value, trace);
     }
 
     /**
@@ -301,7 +301,7 @@ public final class RuleTraceAssert {
      * @return assertions on the result.
      */
     public ValueAssert result() {
-        return new ValueAssert("the result", trace.getResult(), "Run", trace);
+        return new ValueAssert("the result", trace.getResult(), trace);
     }
 
     /**

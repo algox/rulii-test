@@ -25,6 +25,8 @@ import org.rulii.decisiontable.NoMatchPolicy;
 import org.rulii.rule.Rule;
 import org.rulii.ruleflow.RuleFlow;
 import org.rulii.ruleset.RuleSet;
+import org.rulii.test.scenario.Scenarios;
+import org.rulii.validation.RuleViolations;
 import org.rulii.validation.rules.Validators;
 
 import java.math.BigDecimal;
@@ -36,7 +38,7 @@ import static org.rulii.model.function.Functions.function;
 import static org.rulii.validation.rules.Validators.binding;
 
 /**
- * What the scenario tests run: a rule, a validating rule set, decision tables and a rule flow.
+ * What the scenario tests run: a rule, a rule set of validators, decision tables and a rule flow.
  */
 final class ScenarioRules {
 
@@ -56,6 +58,11 @@ final class ScenarioRules {
             .rule(Validators.min(binding("age"), 18L).errorCode("age.tooYoung").build())
             .rule(Validators.notNull(binding("email")).errorCode("email.missing").build())
             .build();
+
+    /** {@link #SIGNUP} with the violations its validators report to, made afresh for each row. */
+    static Scenarios signup() {
+        return Scenarios.of(SIGNUP).given(ruleViolations -> new RuleViolations());
+    }
 
     static final DecisionTable SHIPPING = DecisionTable.builder().with("Shipping")
             .input("tier", String.class)

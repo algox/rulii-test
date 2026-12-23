@@ -17,9 +17,11 @@
  */
 package org.rulii.test.assertion;
 
+import org.rulii.trace.record.RuleTrace;
+
 /**
- * Assertions on one value: a binding after a run, a run's result, a decision's output. Numbers compare by value
- * whatever their types: {@code isEqualTo(0.2)} holds for a {@code BigDecimal} of {@code 0.20}.
+ * Assertions on one value: a binding after a run, or a run's result. Numbers compare by value whatever their
+ * types: {@code isEqualTo(0.2)} holds for a {@code BigDecimal} of {@code 0.20}.
  *
  * @author Max Arulananthan
  * @since 2.4
@@ -28,23 +30,14 @@ public final class ValueAssert {
 
     private final String what;
     private final Object actual;
-    private final String title;
-    private final Object about;
+    private final RuleTrace trace;
 
-    /**
-     * Use {@link org.rulii.test.RuliiAssertions}.
-     *
-     * @param what   what the value is, for messages ("binding [discount]").
-     * @param actual the value.
-     * @param title  the title of what messages show after the failure ("Run").
-     * @param about  what messages show after the failure (the trace).
-     */
-    public ValueAssert(String what, Object actual, String title, Object about) {
+    /** Made by {@link RuleTraceAssert}. */
+    ValueAssert(String what, Object actual, RuleTrace trace) {
         super();
         this.what = what;
         this.actual = actual;
-        this.title = title;
-        this.about = about;
+        this.trace = trace;
     }
 
     /**
@@ -56,7 +49,7 @@ public final class ValueAssert {
     public ValueAssert isEqualTo(Object expected) {
         if (!Failures.same(expected, actual)) {
             Failures.fail("Expected " + what + " to be " + Failures.show(expected) + ", but it was "
-                    + Failures.show(actual) + ".", title, about);
+                    + Failures.show(actual) + ".", "Run", trace);
         }
         return this;
     }
@@ -67,7 +60,7 @@ public final class ValueAssert {
      * @return this.
      */
     public ValueAssert isNull() {
-        if (actual != null) Failures.fail("Expected " + what + " to be null, but it was " + Failures.show(actual) + ".", title, about);
+        if (actual != null) Failures.fail("Expected " + what + " to be null, but it was " + Failures.show(actual) + ".", "Run", trace);
         return this;
     }
 
@@ -77,7 +70,7 @@ public final class ValueAssert {
      * @return this.
      */
     public ValueAssert isNotNull() {
-        if (actual == null) Failures.fail("Expected " + what + " not to be null.", title, about);
+        if (actual == null) Failures.fail("Expected " + what + " not to be null.", "Run", trace);
         return this;
     }
 
@@ -90,7 +83,7 @@ public final class ValueAssert {
     public ValueAssert isInstanceOf(Class<?> type) {
         if (!type.isInstance(actual)) {
             Failures.fail("Expected " + what + " to be a " + type.getName() + ", but it was "
-                    + (actual == null ? "null" : "a " + actual.getClass().getName()) + ".", title, about);
+                    + (actual == null ? "null" : "a " + actual.getClass().getName()) + ".", "Run", trace);
         }
         return this;
     }

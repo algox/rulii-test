@@ -36,14 +36,8 @@ public final class RuleViolationAssert {
     private final RuleViolation violation;
     private final RuleTrace trace;
 
-    /**
-     * Use {@link org.rulii.test.RuliiAssertions}.
-     *
-     * @param what      what the violation is, for messages ("violation [minValidationRule.errorCode]").
-     * @param violation the violation.
-     * @param trace     the trace it comes from.
-     */
-    public RuleViolationAssert(String what, RuleViolation violation, RuleTrace trace) {
+    /** Made by {@link RuleTraceAssert}. */
+    RuleViolationAssert(String what, RuleViolation violation, RuleTrace trace) {
         super();
         this.what = what;
         this.violation = violation;

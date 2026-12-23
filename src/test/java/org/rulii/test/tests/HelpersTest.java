@@ -27,6 +27,7 @@ import org.rulii.ruleset.RuleSet;
 import org.rulii.test.ConfiguredRuler;
 import org.rulii.trace.record.RuleTrace;
 import org.rulii.test.Ruler;
+import org.rulii.validation.RuleViolations;
 import org.rulii.validation.Severity;
 import org.rulii.validation.rules.Validators;
 import org.rulii.validation.rules.min.MinValidationRule;
@@ -155,7 +156,8 @@ class HelpersTest {
 
     @Test
     void whatAViolationSays() {
-        RuleTrace trace = Ruler.with(UK).run(SIGNUP, email -> "ann@example.com", age -> 12L);
+        RuleTrace trace = Ruler.with(UK).run(SIGNUP, email -> "ann@example.com", age -> 12L,
+                ruleViolations -> new RuleViolations());
 
         assertThat(trace).violation(MinValidationRule.ERROR_CODE)
                 .fromRule("minValidationRule")
@@ -168,14 +170,16 @@ class HelpersTest {
     @Test
     void theLocalePicksTheMessage() {
         RuleContextOptions france = RuleContextOptions.builder().with(UK).locale(Locale.FRANCE).build();
-        RuleTrace trace = Ruler.with(france).run(SIGNUP, email -> "ann@example.com", age -> 12L);
+        RuleTrace trace = Ruler.with(france).run(SIGNUP, email -> "ann@example.com", age -> 12L,
+                ruleViolations -> new RuleViolations());
 
         assertThat(trace).violation(MinValidationRule.ERROR_CODE).hasMessage("Âge 12 inférieur au minimum de 18.");
     }
 
     @Test
     void violationFailuresSayWhatTheViolationHas() {
-        RuleTrace trace = Ruler.with(UK).run(SIGNUP, email -> "ann@example.com", age -> 12L);
+        RuleTrace trace = Ruler.with(UK).run(SIGNUP, email -> "ann@example.com", age -> 12L,
+                ruleViolations -> new RuleViolations());
         String code = MinValidationRule.ERROR_CODE;
 
         contains(failure(() -> assertThat(trace).violation(code).fromRule("other")),
@@ -198,7 +202,8 @@ class HelpersTest {
                 .rule(Validators.notNull(binding("email")).build())
                 .rule(Validators.notNull(binding("backupEmail")).build())
                 .build();
-        RuleTrace trace = Ruler.run(twoEmails, email -> (String) null, backupEmail -> (String) null);
+        RuleTrace trace = Ruler.run(twoEmails, email -> (String) null, backupEmail -> (String) null,
+                ruleViolations -> new RuleViolations());
         String code = NotNullValidationRule.ERROR_CODE;
 
         contains(failure(() -> assertThat(trace).violation(code)),

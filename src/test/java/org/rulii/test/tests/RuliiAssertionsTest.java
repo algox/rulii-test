@@ -28,6 +28,7 @@ import org.rulii.ruleset.RuleSet;
 import org.rulii.trace.record.RuleTrace;
 import org.rulii.trace.record.TraceRecorder;
 import org.rulii.test.Ruler;
+import org.rulii.validation.RuleViolations;
 import org.rulii.validation.rules.min.MinValidationRule;
 import org.rulii.validation.rules.notnull.NotNullValidationRule;
 
@@ -71,7 +72,7 @@ class RuliiAssertionsTest {
         assertThat(trace).rule("vip").ranThen().didNotRunOtherwise();
         assertThat(trace).rule("adult").didNotRunThen();
         assertThat(trace).binding("fastTrack").isEqualTo(true);
-        assertThat(trace).ruleSet("Eligibility").notStopped();
+        assertThat(trace).ruleSet("Eligibility").didNotStop();
         assertThat(trace).didNotThrow().hasNoViolations();
     }
 
@@ -194,7 +195,7 @@ class RuliiAssertionsTest {
         contains(failure(() -> assertThat(stopped).ruleSet("Eligibility").stoppedAfter("hasName")),
                 "Expected rule set [Eligibility] to stop after rule [hasName], but it stopped after rule [adult].");
         contains(failure(() -> assertThat(ranAll).ruleSet("Eligibility").stoppedAfter("adult")), "but it did not stop.");
-        contains(failure(() -> assertThat(stopped).ruleSet("Eligibility").notStopped()), "not to stop, but it stopped after rule [adult].");
+        contains(failure(() -> assertThat(stopped).ruleSet("Eligibility").didNotStop()), "not to stop, but it stopped after rule [adult].");
         contains(failure(() -> assertThat(ranAll).ruleSet("Eligibility").skipped()), "has no pre-condition");
         contains(failure(() -> assertThat(ranAll).ruleSet("Missing")), "Rule set [Missing] never ran.");
         contains(failure(() -> assertThat(ranAll).ruleSet("Eligibility").errored(IllegalStateException.class)), "it had none");
@@ -235,7 +236,7 @@ class RuliiAssertionsTest {
                 .rule(org.rulii.validation.rules.Validators.min(binding("age"), 18L).build())
                 .build();
 
-        RuleTrace trace = Ruler.run(signup, email -> (String) null, age -> 30L);
+        RuleTrace trace = Ruler.run(signup, email -> (String) null, age -> 30L, ruleViolations -> new RuleViolations());
 
         assertThat(trace).hasViolations(1).hasViolation(NotNullValidationRule.ERROR_CODE);
         contains(failure(() -> assertThat(trace).hasViolation(MinValidationRule.ERROR_CODE)),

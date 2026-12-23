@@ -150,7 +150,8 @@ final class CoverageSession {
         } catch (NoSuchMethodException e) {
             throw new IllegalArgumentException(CoverageSettings.TARGETS + " [" + targets
                     + "]: needs a public no-argument constructor.");
-        } catch (ReflectiveOperationException | RuntimeException e) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            // a LinkageError is how Java reports a static field that fails (a registry built in one)
             Throwable cause = e.getCause() != null ? e.getCause() : e;
             throw new IllegalArgumentException(CoverageSettings.TARGETS + " [" + targets + "] could not be created: "
                     + cause, e);
@@ -161,8 +162,9 @@ final class CoverageSession {
         Object registry;
         try {
             registry = source.get();
-        } catch (RuntimeException e) {
-            throw new IllegalArgumentException(CoverageSettings.TARGETS + " [" + targets + "] failed: " + e, e);
+        } catch (RuntimeException | LinkageError e) {
+            Throwable cause = e instanceof LinkageError && e.getCause() != null ? e.getCause() : e;
+            throw new IllegalArgumentException(CoverageSettings.TARGETS + " [" + targets + "] failed: " + cause, e);
         }
         if (!(registry instanceof RuleRegistry result))
             throw new IllegalArgumentException(CoverageSettings.TARGETS + " [" + targets + "] supplied "

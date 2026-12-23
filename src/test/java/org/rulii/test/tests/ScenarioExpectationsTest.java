@@ -18,12 +18,19 @@
 package org.rulii.test.tests;
 
 import org.junit.jupiter.api.Test;
+import org.rulii.convert.ConverterRegistry;
+import org.rulii.decisiontable.CellTest;
+import org.rulii.model.function.Function;
+import org.rulii.ruleset.RuleSet;
 import org.rulii.test.scenario.ScenarioResult;
 import org.rulii.test.scenario.ScenarioTable;
 import org.rulii.test.scenario.Scenarios;
+import org.rulii.validation.rules.Validators;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -121,8 +128,37 @@ class ScenarioExpectationsTest {
     }
 
     @Test
+    void aNullValueIsTestedAsADecisionTableTestsIt() {
+        Function<Object> nothing = Function.builder().with((Integer a) -> (Object) null).build();
+        ConverterRegistry registry = ConverterRegistry.builder().build();
+        Map<String, Class<?>> cells = new LinkedHashMap<>();
+        for (String cell : List.of("null", "0", "> 5", "[1..5]", "not(0)", "not(null)", "null, 0", "0, null", "1, 2",
+                "not(> 5)", "not([9..10])")) cells.put(cell, Integer.class);
+        for (String cell : List.of("GOLD", "not(GOLD)", "GOLD, null", "GOLD, SILVER")) cells.put(cell, String.class);
+
+        cells.forEach((cell, type) -> {
+            ScenarioResult result = Scenarios.of(nothing).table("| a | result? |\n| 1 | " + cell + " |").run().get(0);
+            assertEquals(CellTest.parse(cell, type, null, registry).test(null, null), result.isPassed(), cell + ": " + result.report());
+            if (!result.isPassed()) assertEquals(List.of("result?  expected " + cell + "  but was null"), result.getFailures());
+        });
+    }
+
+    @Test
+    void aValidatingRuleSetNeedsNoRuleViolationsBinding() {
+        RuleSet<?> signup = RuleSet.builder().with("Validating")
+                .rule(Validators.notNull(Validators.binding("email")).errorCode("email.missing").build())
+                .validating()
+                .build();
+        for (ScenarioResult result : Scenarios.of(signup).table("""
+                | email:String | violations?   | throws?             |
+                | a@b          | -             | -                   |
+                | null         | email.missing | ValidationException |
+                """).run()) assertTrue(result.isPassed(), result.report());
+    }
+
+    @Test
     void violationsCompareAsSets() {
-        ScenarioTable table = Scenarios.of(ScenarioRules.SIGNUP).table("""
+        ScenarioTable table = ScenarioRules.signup().table("""
                 | scenario | age | email | violations?   |
                 | missing  | 30  | null  | -             |
                 | extra    | 12  | null  | age.tooYoung  |

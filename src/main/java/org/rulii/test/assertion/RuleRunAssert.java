@@ -36,14 +36,8 @@ public final class RuleRunAssert {
     private final List<RuleRun> runs;
     private final RuleTrace trace;
 
-    /**
-     * Use {@link org.rulii.test.RuliiAssertions}.
-     *
-     * @param what  what the runs are, for messages ("rule [adult]").
-     * @param runs  the runs; at least one.
-     * @param trace the trace they come from.
-     */
-    public RuleRunAssert(String what, List<RuleRun> runs, RuleTrace trace) {
+    /** Made by {@link RuleTraceAssert}. */
+    RuleRunAssert(String what, List<RuleRun> runs, RuleTrace trace) {
         super();
         this.what = what;
         this.runs = List.copyOf(runs);

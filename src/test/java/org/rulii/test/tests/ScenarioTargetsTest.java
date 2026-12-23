@@ -61,7 +61,7 @@ class ScenarioTargetsTest {
     }
 
     private static ScenarioTable signup() {
-        return Scenarios.of(ScenarioRules.SIGNUP).table("""
+        return ScenarioRules.signup().table("""
                 | scenario      | age | email          | violations?                 |
                 |---------------|-----|----------------|-----------------------------|
                 | valid         | 30  | jo@example.com | -                           |
@@ -110,7 +110,7 @@ class ScenarioTargetsTest {
     }
 
     @TestFactory
-    Stream<DynamicTest> aValidatingRuleSet() {
+    Stream<DynamicTest> aRuleSetOfValidators() {
         return signup().tests();
     }
 

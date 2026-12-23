@@ -26,7 +26,6 @@ import org.rulii.model.Runnable;
 import org.rulii.trace.record.Recording;
 import org.rulii.trace.record.RuleTrace;
 import org.rulii.trace.record.TraceRecorder;
-import org.rulii.validation.RuleViolations;
 
 /**
  * Runs rules and records what they did, for tests: a front for core's {@link TraceRecorder}, set to record values
@@ -46,18 +45,16 @@ import org.rulii.validation.RuleViolations;
  * RuleTrace trace = ruler.run(eligibility, age -> 17);
  *
  * // Record everything run with a context you manage
- * Ruler ruler = Ruler.attach(context);
- * ...
- * RuleTrace trace = ruler.stop();
+ * try (Ruler ruler = Ruler.attach(context)) {
+ *     ...
+ *     RuleTrace trace = ruler.stop();
+ * }
  * }</pre>
  *
  * @author Max Arulananthan
  * @since 2.4
  */
-public final class Ruler {
-
-    /** The binding {@link #run(Runnable, RuleContext) run} reads violations from, binding one when there is none. */
-    public static final String RULE_VIOLATIONS = "ruleViolations";
+public final class Ruler implements AutoCloseable {
 
     /** How the test kit records: values on, references kept. */
     private static final TraceRecorder RECORDER = TraceRecorder.builder().standard().references(true).build();
@@ -103,9 +100,10 @@ public final class Ruler {
     }
 
     /**
-     * Runs a rule, rule set, decision table or rule flow with the given context and records it. When the context
-     * has no {@value #RULE_VIOLATIONS} binding, an empty one is bound first, so the trace always holds the run's
-     * violations.
+     * Runs a rule, rule set, decision table or rule flow with the given context and records it. The run is the one
+     * your application would get: nothing is bound for it. Validation rules need a {@code ruleViolations} binding
+     * ({@code ruleViolations -> new RuleViolations()}), except in a validating rule set, which makes its own; without
+     * one the trace holds the exception the run ends with.
      *
      * @param runnable what to run; must not be null.
      * @param ruleContext the context; must not be null.
@@ -114,9 +112,6 @@ public final class Ruler {
     public static RuleTrace run(Runnable<?> runnable, RuleContext ruleContext) {
         Assert.notNull(runnable, "runnable cannot be null.");
         Assert.notNull(ruleContext, "ruleContext cannot be null.");
-        if (!ruleContext.getBindings().contains(RULE_VIOLATIONS)) {
-            ruleContext.getBindings().bind(RULE_VIOLATIONS, new RuleViolations());
-        }
         return RECORDER.run(runnable, ruleContext);
     }
 
@@ -128,9 +123,9 @@ public final class Ruler {
      * @param work the code to run; must not be null.
      * @return the trace; never null. An exception the work throws is in the trace, not thrown.
      */
-    public static RuleTrace capture(Work work) {
+    public static RuleTrace capture(TraceRecorder.Work work) {
         Assert.notNull(work, "work cannot be null.");
-        return RECORDER.capture(work::run);
+        return RECORDER.capture(work);
     }
 
     /**
@@ -159,16 +154,11 @@ public final class Ruler {
     }
 
     /**
-     * Code for {@link #capture(Work)}: may throw.
+     * Stops recording when it is still on; does nothing once stopped. Lets a ruler be used in a
+     * try-with-resources, so an exception in the test does not leave it recording.
      */
-    @FunctionalInterface
-    public interface Work {
-
-        /**
-         * Runs the code.
-         *
-         * @throws Exception anything the code throws; it is recorded in the trace.
-         */
-        void run() throws Exception;
+    @Override
+    public void close() {
+        if (!recording.isStopped()) recording.stop();
     }
 }
